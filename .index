@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WoW Farm Tracker — Monturas, Pets & Housing</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181c26;
+      --surface-hover: #212634;
+      --border: #2a3142;
+      --text: #e8ecf4;
+      --muted: #9aa4b8;
+      --mount: #f59e0b;
+      --pet: #3b82f6;
+      --housing: #10b981;
+      --transmog: #a855f7;
+      --multi: #eab308;
+      --done-bg: #131c1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      color: #fff;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .progress-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    button.reset-btn {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #991b1b;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    button.reset-btn:hover { background: #991b1b; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .tab:hover { color: var(--text); background: var(--surface-hover); }
+    .tab.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .tab[data-tab="housing"].active {
+      background: #059669;
+      border-color: #10b981;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+
+    .b-mount { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .b-pet { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .b-housing { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .b-transmog { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .b-multi { background: rgba(234, 179, 8, 0.22); color: #fef08a; border: 1px solid #eab308; }
+    .b-type { background: #262c3d; color: #cbd5e1; }
+
+    .expansion-group {
+      margin-bottom: 24px;
+    }
+
+    .expansion-title {
+      font-size: 1.05rem;
+      color: #93c5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      padding-left: 8px;
+      border-left: 3px solid #3b82f6;
+    }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.15s;
+    }
+
+    .card.is-multi {
+      border-left: 4px solid var(--multi);
+    }
+
+    .card.is-done {
+      background: var(--done-bg);
+      opacity: 0.58;
+    }
+
+    .card.is-done .card-title {
+      text-decoration: line-through;
+    }
+
+    .card input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      cursor: pointer;
+      accent-color: #10b981;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .rewards {
+      display: grid;
+      gap: 5px;
+      font-size: 0.88rem;
+      color: #d1d5db;
+    }
+
+    .reward-row strong {
+      font-weight: 600;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>WoW Farm Tracker</h1>
+        <p class="subtitle">Seguimiento semanal de mazmorras y bandas — Monturas, Mascotas, Transfiguraciones y Housing</p>
+      </div>
+      <div class="controls">
+        <div class="progress-badge" id="progressText">Completado: 0 / 0</div>
+        <button class="reset-btn" id="resetBtn">Reiniciar semana</button>
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="all">Todo</button>
+      <button class="tab" data-tab="mazmorra">Mazmorras</button>
+      <button class="tab" data-tab="banda">Bandas</button>
+      <button class="tab" data-tab="mount">Monturas</button>
+      <button class="tab" data-tab="pet">Mascotas</button>
+      <button class="tab" data-tab="transmog">Transfiguraciones</button>
+      <button class="tab" data-tab="housing">Objetos de Housing</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="badge b-mount">Montura</span> Botín de montura</span>
+      <span><span class="badge b-pet">Pet</span> Mascota</span>
+      <span><span class="badge b-housing">Housing</span> Decoración / Objeto de housing</span>
+      <span><span class="badge b-transmog">Transfi</span> Transfiguración</span>
+      <span><span class="badge b-multi">Múltiple</span> Borde dorado (2+ tipos de botín)</span>
+    </div>
+
+    <div id="content"></div>
+  </div>
+
+  <script>
+    const DATA = [
+      // WoW Antiguo
+      { id: "col-osc", exp: "WoW Antiguo", type: "mazmorra", name: "Castillo de Colmillo Oscuro (5)", mounts: [], pets: [], transmog: [], housing: ["Alfombra Circular Gilneana (Botín)"] },
+      { id: "crni", exp: "WoW Antiguo", type: "mazmorra", name: "Cumbre de Roca Negra Inferior (9)", mounts: ["Transportador de huargos", "Huevo de Telabrasada"], pets: [], transmog: [], housing: [] },
+      { id: "minas-cl", exp: "WoW Antiguo", type: "mazmorra", name: "Minas de la Muerte (6)", mounts: [], pets: [], transmog: [], housing: ["Baúl de Ventormenta (Botín - Feo)"] },
+      { id: "prn-maz", exp: "WoW Antiguo", type: "mazmorra", name: "Profundidades de Roca Negra (17)", mounts: [], pets: [], transmog: [], housing: ["Candelabro Hierro Negro **"] },
+      { id: "stratholme", exp: "WoW Antiguo", type: "mazmorra", name: "Stratholme: Entrada de Servicio (6)", mounts: ["Riendas de Destrero de la Muerte"], pets: [], transmog: [], housing: [] },
+
+      { id: "mc", exp: "WoW Antiguo", type: "banda", name: "Núcleo de Magma (10)", mounts: [], pets: ["Runa llameante", "Núcleo de ceniza endurecida", "Marca de llamas"], transmog: [], housing: [] },
+      { id: "bwl", exp: "WoW Antiguo", type: "banda", name: "Guarida de Alanegra (9)", mounts: [], pets: ["Huevo indemne", "Estandarte de alanegra", "Silbato de hueso cromático"], transmog: [], housing: [] },
+      { id: "aq40", exp: "WoW Antiguo", type: "banda", name: "Templo de Ahn'Qiraj (9)", mounts: [], pets: ["Joya de susurros enloquecedores", "Ídolo anubisath", "Glóbulo de Viscidus"], transmog: [], housing: [] },
+      { id: "prn-banda", exp: "WoW Antiguo", type: "banda", name: "Profundidades de Roca Negra (8)", mounts: [], pets: [], transmog: [], housing: ["Candelabro Hierro Negro **"] },
+
+      // Burning Crusade
+      { id: "bancal", exp: "Burning Crusade", type: "mazmorra", name: "Bancal del Magister (4)", mounts: ["Halcón zancudo blanco presto"], pets: ["Prole de fénix"], transmog: [], housing: [] },
+      { id: "sethekk", exp: "Burning Crusade", type: "mazmorra", name: "Salas Sethekk (3)", mounts: ["Riendas del Lord Cuervo"], pets: [], transmog: [], housing: [] },
+
+      { id: "karazhan", exp: "Burning Crusade", type: "banda", name: "Karazhan (11)", mounts: ["Riendas de caballo de guerra ígneo"], pets: ["Collera pinchuda", "Equipo de seguridad instantáneo", "Piedra portal de Espacio Abisal", "Talismán de sátiro"], transmog: [], housing: [] },
+      { id: "ssc", exp: "Burning Crusade", type: "banda", name: "Caverna Santuario Serpiente (6)", mounts: [], pets: ["Concha clamamareas", "Huevo de zancudo impregnado", "Núcleo corrupto"], transmog: [], housing: [] },
+      { id: "tk", exp: "Burning Crusade", type: "banda", name: "El Ojo (4)", mounts: ["Cenizas de Al'ar"], pets: ["Cristal del Vacío", "Pluma brillante de halcón fénix", "Llave de máquina vil diminuta"], transmog: [], housing: [] },
+      { id: "hyjal", exp: "Burning Crusade", type: "banda", name: "La batalla del Monte Hyjal", mounts: [], pets: ["Lápida apestosa", "Estatua de grotesca", "Fuego fatuo de Hyjal"], transmog: [], housing: [] },
+      { id: "bt", exp: "Burning Crusade", type: "banda", name: "Templo Oscuro", mounts: [], pets: ["Huevo leviatán", "Fragmento supremus", "Fragmento de ira", "Fragmento de deseo", "Fragmento de sufrimiento", "Grimorio de voluptuosidad"], transmog: [], housing: [] },
+      { id: "sunwell", exp: "Burning Crusade", type: "banda", name: "Meseta de la Fuente del Sol", mounts: [], pets: ["Runa de activación Filosol", "Campana de sirviente", "Collar del vacío"], transmog: [], housing: [] },
+
+      // Wrath of the Lich King
+      { id: "foso", exp: "Wrath of the Lich King", type: "mazmorra", name: "Foso de Saron (3)", mounts: [], pets: [], transmog: [], housing: ["Ojo de Cherus (Botín)"] },
+      { id: "utgarde", exp: "Wrath of the Lich King", type: "mazmorra", name: "Pináculo de Utgarde (4)", mounts: ["Riendas del protodraco azul"], pets: [], transmog: [], housing: [] },
+
+      { id: "archavon", exp: "Wrath of the Lich King", type: "banda", name: "La Cámara de Archavon (4)", mounts: ["Riendas del gran mamut del guerrero"], pets: [], transmog: [], housing: [] },
+      { id: "naxx", exp: "Wrath of the Lich King", type: "banda", name: "Naxxramas (15)", mounts: [], pets: ["Hueso de Gluth", "Nidada polvorienta", "Espora contagiada"], transmog: [], housing: [] },
+      { id: "os", exp: "Wrath of the Lich King", type: "banda", name: "El Sagrario Obsidiana (1)", mounts: ["Riendas del draco negro"], pets: [], transmog: [], housing: [] },
+      { id: "eoe", exp: "Wrath of the Lich King", type: "banda", name: "El Ojo de la Eternidad (1)", mounts: ["Riendas del draco azul", "Riendas del draco azur"], pets: [], transmog: [], housing: [] },
+      { id: "ulduar", exp: "Wrath of the Lich King", type: "banda", name: "Ulduar (14)", mounts: ["Cabeza de Mimiron"], pets: ["Carbón al rojo vivo", "Collera reforzada con hierro", "Montón de nieve agorero", "Semilla bendita", "Controlador demasiado complicado", "Oscuridad sinuosa", "Runa tronaforjado", "Bola de hilo relumbrante"], transmog: [], housing: [] },
+      { id: "toc", exp: "Wrath of the Lich King", type: "banda", name: "Prueba del Cruzado (5)", mounts: [], pets: ["Reliquia nerubiana", "Cuerno de caza de magnatauro", "Huevo de gusano gigante"], transmog: [], housing: [] },
+
+      // Cataclysm
+      { id: "col-cata", exp: "Cataclysm", type: "mazmorra", name: "Castillo de Colmillo Oscuro (5)", mounts: [], pets: [], transmog: [], housing: ["Alfombra circular gilneana (Botín) - Cute"] },
+      { id: "petreo", exp: "Cataclysm", type: "mazmorra", name: "El Núcleo Pétreo (4)", mounts: ["Riendas del draco de piedra vítreo"], pets: [], transmog: [], housing: [] },
+      { id: "vortice", exp: "Cataclysm", type: "mazmorra", name: "La Cumbre del Vórtice (3)", mounts: ["Riendas del draco del Viento del Norte"], pets: [], transmog: [], housing: [] },
+      { id: "minas-cata", exp: "Cataclysm", type: "mazmorra", name: "Minas de la Muerte (6)", mounts: [], pets: [], transmog: [], housing: ["Baúl de Ventormenta (Botín - Feo)"] },
+      { id: "zg", exp: "Cataclysm", type: "mazmorra", name: "Zul'Gurub (9)", mounts: ["Pantera Zulian presta", "Raptor Razzashi acorazado"], pets: [], transmog: [], housing: [] },
+
+      // Pandaria
+      { id: "jade", exp: "Pandaria", type: "mazmorra", name: "Templo del Dragón de Jade (4)", mounts: [], pets: [], transmog: [], housing: ["Escrito sobre sabiduría pandaren *"] },
+
+      // Warlords of Draenor
+      { id: "auchindoun", exp: "Warlords of Draenor", type: "mazmorra", name: "Auchindoun (4)", mounts: [], pets: [], transmog: [], housing: ["Sofá sin respaldo draénico (Botín)*"] },
+      { id: "crns", exp: "Warlords of Draenor", type: "mazmorra", name: "Cumbre de Roca Negra Superior (5)", mounts: [], pets: [], transmog: [], housing: ["Emblema de batalla de la Horda (Botín - Feo)"] },
+      { id: "puerto-hierro", exp: "Warlords of Draenor", type: "mazmorra", name: "Puerto de Hierro (4)", mounts: [], pets: [], transmog: [], housing: ["Aplique de Orgrimmar (Botín - Feo)"] },
+      { id: "trecho", exp: "Warlords of Draenor", type: "mazmorra", name: "Trecho Celestial (4)", mounts: [], pets: [], transmog: [], housing: ["Masa Circular del Trecho Celestial (Botín)"] },
+
+      // Legion
+      { id: "arboleda", exp: "Legion", type: "mazmorra", name: "Arboleda Corazón Oscuro (4)", mounts: [], pets: [], transmog: [], housing: ["Cajón de almacenamiento bendecido por la luna (Botín)"] },
+      { id: "corte", exp: "Legion", type: "mazmorra", name: "Corte de las Estrellas (3)", mounts: [], pets: [], transmog: [], housing: ["Mesa ornamental de Suramar (Botín)"] },
+      { id: "neltharion", exp: "Legion", type: "mazmorra", name: "Guarida de Neltharion (4)", mounts: [], pets: [], transmog: [], housing: ["Blandón de Tótem del Trueno (Botín)"] },
+      { id: "regreso-kara", exp: "Legion", type: "mazmorra", name: "Regreso a Karazhan (10)", mounts: [], pets: [], transmog: [], housing: ["Escrito sobre perspicacia del relicario (Botín)"] },
+      { id: "triunvirato", exp: "Legion", type: "mazmorra", name: "Trono del Triunvirato (4)", mounts: [], pets: [], transmog: [], housing: ["Cajón de Argus (Botín - Feo)"] },
+
+      // Battle for Azeroth
+      { id: "altar", exp: "Battle for Azeroth", type: "mazmorra", name: "Altar de la Tormenta (4)", mounts: [], pets: [], transmog: [], housing: ["Chimenea de los Sabiomar (Botín)"] },
+      { id: "fuerte-libre", exp: "Battle for Azeroth", type: "mazmorra", name: "Fuerte Libre (4)", mounts: [], pets: [], transmog: [], housing: ["Asiento de Forjaz robado (Botín)"] },
+      { id: "mecandria", exp: "Battle for Azeroth", type: "mazmorra", name: "Operación: Mecandria (8)", mounts: [], pets: ["Resoplador dorado", "Microbot 8D"], transmog: [], housing: ["Torre Tesla gnómica"] },
+      { id: "reposo", exp: "Battle for Azeroth", type: "mazmorra", name: "Reposo de los Reyes (4)", mounts: ["Rienda Calavera de raptor momificada"], pets: [], transmog: [], housing: ["Ataúd de Auxiliar real"] },
+      { id: "sethraliss", exp: "Battle for Azeroth", type: "mazmorra", name: "Templo de Sethraliss (4)", mounts: [], pets: [], transmog: [], housing: ["1 huevo de 3 días", "Criadero de huevos siseantes"] },
+
+      // Shadowlands
+      { id: "tirna", exp: "Shadowlands", type: "mazmorra", name: "Nieblas de Tirna Scithe (3)", mounts: [], pets: [], transmog: ["TRANSFI CLAMANEBLINA"], housing: [] },
+      { id: "tazavesh", exp: "Shadowlands", type: "mazmorra", name: "Tazavesh, el Mercado Velado (8)", mounts: ["Deslizador de carga del maestro de..."], pets: [], transmog: [], housing: [] }
+    ];
+
+    const STORAGE_KEY = "wow_farm_tracker_v1";
+    let completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let currentTab = "all";
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = DATA.length;
+      const done = DATA.filter(d => completed[d.id]).length;
+      document.getElementById("progressText").textContent = `Completado: ${done} / ${total}`;
+    }
+
+    function categoryCount(item) {
+      let c = 0;
+      if (item.mounts.length) c++;
+      if (item.pets.length) c++;
+      if (item.housing.length) c++;
+      if (item.transmog.length) c++;
+      return c;
+    }
+
+    function matchesTab(item, tab) {
+      if (tab === "all") return true;
+      if (tab === "mazmorra") return item.type === "mazmorra";
+      if (tab === "banda") return item.type === "banda";
+      if (tab === "mount") return item.mounts.length > 0;
+      if (tab === "pet") return item.pets.length > 0;
+      if (tab === "transmog") return item.transmog.length > 0;
+      if (tab === "housing") return item.housing.length > 0;
+      return true;
+    }
+
+    function render() {
+      const container = document.getElementById("content");
+      const filtered = DATA.filter(item => matchesTab(item, currentTab));
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty">No hay elementos en esta categoría todavía.</div>`;
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.exp]) groups[item.exp] = [];
+        groups[item.exp].push(item);
+      });
+
+      container.innerHTML = Object.entries(groups).map(([exp, items]) => `
+        <div class="expansion-group">
+          <h2 class="expansion-title">${exp}</h2>
+          <div class="grid">
+            ${items.map(item => {
+              const isMulti = categoryCount(item) >= 2;
+              const isDone = !!completed[item.id];
+              return `
+                <label class="card ${isMulti ? 'is-multi' : ''} ${isDone ? 'is-done' : ''}">
+                  <input type="checkbox" ${isDone ? 'checked' : ''} data-id="${item.id}" />
+                  <div class="card-body">
+                    <div class="card-header">
+                      <span class="card-title">${item.name}</span>
+                      <span class="badge b-type">${item.type === 'banda' ? 'Banda' : 'Mazmorra'}</span>
+                      ${isMulti ? '<span class="badge b-multi">Múltiple</span>' : ''}
+                    </div>
+                    <div class="rewards">
+                      ${item.mounts.length ? `<div class="reward-row"><span class="badge b-mount">Montura</span> ${item.mounts.join(" · ")}</div>` : ""}
+                      ${item.pets.length ? `<div class="reward-row"><span class="badge b-pet">Pet</span> ${item.pets.join(" · ")}</div>` : ""}
+                      ${item.housing.length ? `<div class="reward-row"><span class="badge b-housing">Housing</span> ${item.housing.join(" · ")}</div>` : ""}
+                      ${item.transmog.length ? `<div class="reward-row"><span class="badge b-transmog">Transfi</span> ${item.transmog.join(" · ")}</div>` : ""}
+                    </div>
+                  </div>
+                </label>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const id = e.target.dataset.id;
+          if (e.target.checked) completed[id] = true;
+          else delete completed[id];
+          saveState();
+          render();
+        });
+      });
+
+      updateProgress();
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("¿Seguro que quieres desmarcar todas las casillas para empezar una nueva semana?")) {
+        completed = {};
+        saveState();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
