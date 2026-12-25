@@ -19,7 +19,6 @@
       --transmog: #a855f7;
       --multi: #eab308;
       --done-bg: #111a18;
-      --wowhead: #f97316;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -163,7 +162,6 @@
     .b-housing { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
     .b-transmog { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
     .b-multi { background: rgba(234, 179, 8, 0.22); color: #fef08a; border: 1px solid #eab308; }
-    .b-type { background: #262c3d; color: #cbd5e1; border: 1px solid #374151; }
 
     .expansion-group {
       margin-bottom: 28px;
@@ -436,10 +434,32 @@
       // Dragonflight
       { id: "algethar", exp: "Dragonflight", type: "mazmorra", name: "Academia Algeth'ar (4)", query: "Academia Algeth'ar", loc: "", mounts: [], pets: [], transmog: [], housing: ["Estantería de Valdrakken"] },
       { id: "estanques", exp: "Dragonflight", type: "mazmorra", name: "Estanques de la Vida Rubí (3)", query: "Estanques de la Vida Rubí", loc: "", mounts: [], pets: [], transmog: [], housing: ["Lámpara colgante de Valdrakken"] },
-      { id: "amanecer", exp: "Dragonflight", type: "mazmorra", name: "Amanecer del Infinito (8)", query: "Amanecer del Infinito", loc: "", mounts: [], pets: [], transmog: ["Ropa chula"], housing: [] }
+      { id: "amanecer", exp: "Dragonflight", type: "mazmorra", name: "Amanecer del Infinito (8)", query: "Amanecer del Infinito", loc: "", mounts: [], pets: [], transmog: ["Ropa chula"], housing: [] },
+
+      { id: "amirdrassil", exp: "Dragonflight", type: "banda", name: "Amirdrassil (9)", query: "Amirdrassil", loc: "", mounts: ["Riendas de Anu'relos"], pets: [], transmog: [], housing: [] },
+
+      // The War Within
+      { id: "flama-oscura", exp: "The War Within", type: "mazmorra", name: "Grieta de Flama Oscura (4)", query: "Grieta de Flama Oscura", loc: "", mounts: [], pets: [], transmog: [], housing: ["Expositor de velas de maestro de la cera"] },
+      { id: "tragoceniza", exp: "The War Within", type: "mazmorra", name: "Lagar de Tragoceniza (4)", query: "Lagar de Tragoceniza", loc: "", mounts: [], pets: [], transmog: [], housing: ["Venta ocre del lagar"] },
+      { id: "priorato", exp: "The War Within", type: "mazmorra", name: "Priorato de la Llama Sagrada (3)", query: "Priorato de la Llama Sagrada", loc: "", mounts: [], pets: [], transmog: [], housing: ["Pérgola arathi cubierta de vegetación"] },
+      { id: "compuesta", exp: "The War Within", type: "mazmorra", name: "Operación: Compuesta (4)", query: "Operación: Compuerta", loc: "", mounts: [], pets: ["Cangrebum"], transmog: [], housing: [] },
+      { id: "ecodomo", exp: "The War Within", type: "mazmorra", name: "Ecodomo Al'dani (3)", query: "Ecodomo Al'dani", loc: "", mounts: [], pets: [], transmog: ["Ropa y armas"], housing: [] },
+
+      { id: "nerubar", exp: "The War Within", type: "banda", name: "Palacio Nerub'ar", query: "Palacio Nerub'ar", loc: "", mounts: ["Riendas de la cuchilla del cielo ascendente"], pets: [], transmog: ["Armas muy chulas"], housing: [] },
+      { id: "minahonda", exp: "The War Within", type: "banda", name: "Liberación de Minahonda", query: "Liberación de Minahonda", loc: "", mounts: ["Llaves de la gran G"], pets: [], transmog: [], housing: [] },
+      { id: "forja-omega", exp: "The War Within", type: "banda", name: "Forja de Maná Omega", query: "Forja de Maná Omega", loc: "", mounts: ["Devoraestrellas desvinculado (muy chulo)"], pets: [], transmog: [], housing: [] },
+
+      // Midnight
+      { id: "bancal-mid", exp: "Midnight", type: "mazmorra", name: "Bancal del Magister (4)", query: "Bancal del Magister", loc: "", mounts: ["Halcón zancudo luciente"], pets: [], transmog: [], housing: ["Estante de magister"] },
+      { id: "valle-cegador", exp: "Midnight", type: "mazmorra", name: "El Valle Cegador (4)", query: "El Valle Cegador", loc: "", mounts: [], pets: [], transmog: [], housing: ["Fuente de Velorraíz (muy chulo)"] },
+      { id: "brisaveloz", exp: "Midnight", type: "mazmorra", name: "Aguja Brisaveloz (4)", query: "Aguja Brisaveloz", loc: "", mounts: ["Halcón zancudo espectral"], pets: [], transmog: [], housing: ["Muñeco de entrenamiento de Lunargenta"] },
+      { id: "altar-colmillos", exp: "Midnight", type: "mazmorra", name: "Altar de los Colmillos (3)", query: "Altar de los Colmillos", loc: "", mounts: ["La prole retorcida"], pets: [], transmog: [], housing: ["Pilar del altar acolmillado"] },
+
+      { id: "marcha-qd", exp: "Midnight", type: "banda", name: "Marcha a Quel'Danas (2)", query: "Marcha a Quel'Danas", loc: "", mounts: ["Cenizas de Belo'ren"], pets: [], transmog: [], housing: [] },
+      { id: "abismo-ven", exp: "Midnight", type: "banda", name: "Abismo Venenoso (9)", query: "Abismo Venenoso", loc: "", mounts: ["Cielosierpe primigenia"], pets: [], transmog: [], housing: [] }
     ];
 
-    const STORAGE_KEY = "wow_farm_tracker_v2";
+    const STORAGE_KEY = "wow_farm_tracker_v3";
     let completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     let currentTab = "all";
     let searchTerm = "";
